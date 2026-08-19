@@ -186,7 +186,8 @@ export const DropdownCell = memo(
           [`${classBase}-textSelected`]:
             pendingEdit !== undefined && pendingEdit.value === undefined,
         })}
-        data-icon="triangle-down"
+        OverlayProps={{ className: `${classBase}-options` }}
+        title={selectedOption?.label}
         onClick={handleClick}
         onFocus={handleFocus}
         onKeyDownCapture={handleKeyDown}

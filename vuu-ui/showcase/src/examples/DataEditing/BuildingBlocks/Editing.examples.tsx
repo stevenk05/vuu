@@ -1,26 +1,15 @@
+import { Button, ToggleButton, ToggleButtonGroup } from "@salt-ds/core";
 import {
-  Button,
-  StackLayout,
-  Tab,
-  TabBar,
-  TabList,
-  TabPanel,
-  Tabs,
-  TabTrigger,
-  ToggleButton,
-  ToggleButtonGroup,
-} from "@salt-ds/core";
-import {
-  ContextMenuItemDescriptor,
+  type ContextMenuItemDescriptor,
   ContextMenuProvider,
-  MenuActionHandler,
-  MenuBuilder,
+  type MenuActionHandler,
+  type MenuBuilder,
 } from "@vuu-ui/vuu-context-menu";
 import {
   getSchema,
   LocalDataSourceProvider,
-  SimulTableName,
-  TestTableName,
+  type SimulTableName,
+  type TestTableName,
 } from "@vuu-ui/vuu-data-test";
 import { NotificationsProvider } from "@vuu-ui/vuu-notifications";
 import type { VuuRowDataItemType, VuuTable } from "@vuu-ui/vuu-protocol-types";
@@ -42,7 +31,7 @@ import {
   useCanUndo,
   useEditableTable,
 } from "@vuu-ui/vuu-data-editing";
-import {
+import type {
   ColumnDescriptor,
   DataRow,
   DataValueTypeDescriptor,
@@ -53,11 +42,7 @@ import {
   TableContextMenuOptions,
   TableMenuLocation,
 } from "@vuu-ui/vuu-table-types";
-import {
-  ModalProvider,
-  useModal,
-} from "@vuu-ui/vuu-ui-controls";
-import { useData } from "@vuu-ui/core";
+import { ModalProvider, useModal } from "@vuu-ui/core";
 import {
   DataSourceProvider,
   EventEmitter,
@@ -66,9 +51,9 @@ import {
 } from "@vuu-ui/vuu-utils";
 import cx from "clsx";
 import {
-  HTMLAttributes,
-  ReactElement,
-  SyntheticEvent,
+  type HTMLAttributes,
+  type ReactElement,
+  type SyntheticEvent,
   useCallback,
   useEffect,
   useMemo,
@@ -76,10 +61,15 @@ import {
   useState,
 } from "react";
 import { SimulTable } from "../../Table/SimulTableTemplate";
-import type { CopyOption, DataSource, TableSchema } from "@vuu-ui/vuu-data-types";
+import type {
+  CopyOption,
+  DataSource,
+  TableSchema,
+} from "@vuu-ui/vuu-data-types";
+import { LayoutProvider, Stack, View } from "@vuu-ui/vuu-layout";
 import { ColumnFilter } from "@vuu-ui/vuu-filters";
 import { Toolbar } from "../../Table/Toolbar";
-import {
+import type {
   ColumnFilterChangeHandler,
   ColumnFilterCommitHandler,
 } from "@vuu-ui/vuu-filter-types";
@@ -111,7 +101,7 @@ const UNDO_DELETE_COLUMN: ColumnDescriptor = {
     renderer: {
       name: UNDO_CELL_RENDERER,
     },
-  }
+  },
 };
 
 const editToolbarStyle = {
@@ -223,22 +213,19 @@ const EditTableTemplate = ({
     },
     [],
   );
-  const config = useMemo<TableConfig>(
-    () => {
-
-      return {
-        columns:
-          !isEditSessionReady
-            ? InstrumentColumns
-            : InstrumentColumns.map((col) =>
-              col.name === "lotSize"
-                ? {
+  const config = useMemo<TableConfig>(() => {
+    return {
+      columns: !isEditSessionReady
+        ? InstrumentColumns
+        : InstrumentColumns.map((col) =>
+            col.name === "lotSize"
+              ? {
                   ...col,
                   editable: true,
                   type: editableType,
                 }
-                : col.name === "currency"
-                  ? {
+              : col.name === "currency"
+                ? {
                     ...col,
                     editable: true,
                     type: {
@@ -257,33 +244,31 @@ const EditTableTemplate = ({
                       },
                     } as DataValueTypeDescriptor,
                   }
-                  : col.name === "isin"
-                    ? {
+                : col.name === "isin"
+                  ? {
                       ...col,
                       editable: { insert: true, update: false },
                     }
-                    : col.name === "vuuCreatedTimestamp" ||
+                  : col.name === "vuuCreatedTimestamp" ||
                       col.name === "vuuUpdatedTimestamp" ||
                       col.name === "vuuMsg"
-                      ? col
-                      : { ...col, editable: true },
-            ).concat({
-              hidden: showInlineAddRow,
-              name: "vuuAction",
-            } as ColumnDescriptor),
-        columnDefaultWidth: 150,
-        rowClassNameGenerators,
-        rowSeparators: true,
-        zebraStripes: true,
-      };
-    },
-    [
-      isEditSessionReady,
-      editableType,
+                    ? col
+                    : { ...col, editable: true },
+          ).concat({
+            hidden: showInlineAddRow,
+            name: "vuuAction",
+          } as ColumnDescriptor),
+      columnDefaultWidth: 150,
       rowClassNameGenerators,
-      showInlineAddRow,
-    ],
-  );
+      rowSeparators: true,
+      zebraStripes: true,
+    };
+  }, [
+    isEditSessionReady,
+    editableType,
+    rowClassNameGenerators,
+    showInlineAddRow,
+  ]);
 
   return (
     <div
@@ -444,7 +429,6 @@ const EditableInstrumentsTemplate = ({
 
   const config = useMemo<TableConfig>(
     () => {
-
       return {
         columns:
           !isEditSessionReady
@@ -657,19 +641,19 @@ const UseEditableTableSessionReadinessTemplate = ({
 
   return (
     <div style={{ height: 320 }}>
-      <button onClick={() => setEditMode("edit")}>Start edit session</button>
-      <button
+      <Button onClick={() => setEditMode("edit")}>Start edit session</Button>
+      <Button
         disabled={!canReleaseSubscription}
         onClick={() => releaseSubscriptionRef.current?.()}
       >
         Release subscription
-      </button>
-      <button
+      </Button>
+      <Button
         disabled={!sessionDataSource}
         onClick={() => sessionDataSource?.unsubscribe()}
       >
         Disconnect session
-      </button>
+      </Button>
       <output
         data-dirty={editSession.isDirty}
         data-dirty-at-cancel={dirtyAtCancel}
@@ -751,7 +735,7 @@ export const UseEditableTableWithEditColumns = () => {
 
   return (
     <div>
-      <button onClick={() => setEditMode("edit")}>Start edit session</button>
+      <Button onClick={() => setEditMode("edit")}>Start edit session</Button>
       <output
         data-diverge={columnsDiverge}
         data-edit-schema={editSchema?.columns.map(toColumnName).join(",") ?? ""}
@@ -856,22 +840,20 @@ const EditableTestTableTemplate = ({
 
   const config = useMemo<TableConfig>(
     () => ({
-      columns:
-        !isEditSessionReady
-          ? tableSchema.columns
-          :
-          tableSchema.columns.map<ColumnDescriptor>((column) => ({
-            ...column,
-            editable: insertOnlyColumns?.includes(column.name)
-              ? { insert: true, update: false }
-              : true,
-            ...(columnTypes?.[column.name]
-              ? { type: columnTypes[column.name] }
-              : undefined),
-            required: optionalColumns?.includes(column.name)
-              ? false
-              : column.required,
-          })).concat({ hidden: true, name: "vuuAction" }, UNDO_DELETE_COLUMN),
+      columns: !isEditSessionReady
+        ? tableSchema.columns
+        : tableSchema.columns
+            .map<ColumnDescriptor>((column) => ({
+              ...column,
+              editable: true,
+              ...(columnTypes?.[column.name]
+                ? { type: columnTypes[column.name] }
+                : undefined),
+              required: optionalColumns?.includes(column.name)
+                ? false
+                : column.required,
+            }))
+            .concat({ hidden: true, name: "vuuAction" }, UNDO_DELETE_COLUMN),
       columnDefaultWidth: 150,
       rowClassNameGenerators,
       rowSeparators: true,
@@ -1365,14 +1347,13 @@ const BulkEditTableTemplate = ({
     rowClassNameGenerators,
     sessionDataSource,
     sourceDataSource,
-  } =
-    useEditableTable({
-      dataSource: sourceTableDataSource,
-      copyOption: editState.copyOption,
-      isEditMode: editState.editing,
-      onCancel: exitEditMode,
-      onSave: exitEditMode,
-    });
+  } = useEditableTable({
+    dataSource: sourceTableDataSource,
+    copyOption: editState.copyOption,
+    isEditMode: editState.editing,
+    onCancel: exitEditMode,
+    onSave: exitEditMode,
+  });
 
   const editSelectedRow = useCallback(() => {
     console.log("edit selected row");
@@ -1450,43 +1431,35 @@ export const BulkEditTable = () => {
   );
 };
 
-const WithTabbedTablesTemplate = () => (
-  <Tabs
-    defaultValue="instruments"
-    style={{
-      border: "solid 1px var(--salt-container-secondary-borderColor)",
-      height: 800,
-      margin: 10,
-      width: 1040,
-    }}
-  >
-    <TabBar>
-      <TabList>
-        <Tab value="instruments">
-          <TabTrigger>Editable Instruments</TabTrigger>
-        </Tab>
-        <Tab value="instruments-filtered">
-          <TabTrigger>Editable Instruments</TabTrigger>
-        </Tab>
-        <Tab value="instruments-selected">
-          <TabTrigger>Editable Instruments (selected only)</TabTrigger>
-        </Tab>
-      </TabList>
-    </TabBar>
-    <TabPanel value="instruments">
-      <StackLayout gap={0}>
-        <EditTableTemplate vuuTable={INSTRUMENTS} />
-        <EditTableTemplate vuuTable={INSTRUMENTS} />
-      </StackLayout>
-    </TabPanel>
-    <TabPanel value="instruments-filtered">
-      <EditTableTemplate vuuTable={INSTRUMENTS} filterColumn="currency" />
-    </TabPanel>
-    <TabPanel value="instruments-selected">
-      <BulkEditTableTemplate vuuTable={INSTRUMENTS} />
-    </TabPanel>
-  </Tabs>
-);
+const WithTabbedTablesTemplate = () => {
+  const [active, setActive] = useState(0);
+
+  return (
+    <LayoutProvider>
+      <Stack
+        active={active}
+        onTabSelectionChanged={setActive}
+        style={{
+          border: "solid 1px var(--salt-container-secondary-borderColor)",
+          height: 800,
+          margin: 10,
+          width: 1040,
+        }}
+      >
+        <View title="Editable Instruments">
+          <EditTableTemplate vuuTable={INSTRUMENTS} />
+          <EditTableTemplate vuuTable={INSTRUMENTS} />
+        </View>
+        <View title="Editable Instruments">
+          <EditTableTemplate vuuTable={INSTRUMENTS} filterColumn="currency" />
+        </View>
+        <View title="Editable Instruments (selected only)">
+          <BulkEditTableTemplate vuuTable={INSTRUMENTS} />
+        </View>
+      </Stack>
+    </LayoutProvider>
+  );
+};
 
 /** tags=data-consumer */
 export const WithTabbedTables = () => {
@@ -1599,7 +1572,9 @@ const AddRowPanel = ({
         />
       </div>
       {insertErrorMessage && (
-        <div style={{ color: "var(--salt-status-error-foreground-informative)" }}>
+        <div
+          style={{ color: "var(--salt-status-error-foreground-informative)" }}
+        >
           {insertErrorMessage}
         </div>
       )}
